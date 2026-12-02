@@ -65,8 +65,8 @@ void main_task(void)
 ```c
 /**
  * @brief 通过 DMA 发送数据
- * @param p_data 数据指针
- * @param len 数据长度
+ * @param[in] p_data 数据指针
+ * @param[in] len 数据长度
  * @return ErrorCode_t - 成功返回 ERROR_SUCCESS
  *
  * @details

@@ -189,10 +189,12 @@ typedef struct {
 
 Document public APIs sufficiently for callers to use them safely. For non-obvious or contract-bearing declarations, describe purpose, parameter constraints, return values, ownership, blocking behavior, and side effects as applicable. Simple declarations whose names and types make the contract obvious do not need repetitive full comments. Document macros, enum values, and structure members when their meaning or valid range is not self-evident.
 
+When writing Doxygen-style comments, always annotate `@param` with its direction: `@param[in]` for inputs, `@param[out]` for outputs, and `@param[in,out]` for parameters that are both read and written. Prefer `const` for input pointers so the declared direction matches the type.
+
 ```c
 /**
  * @brief Initialize UART peripheral with specified configuration
- * @param p_config Pointer to UartConfig_t with baud rate, data bits, parity
+ * @param[in] p_config Pointer to UartConfig_t with baud rate, data bits, parity
  * @return ErrorCode_t - ERROR_SUCCESS on success, error code on failure
  * @note Blocks up to 100ms during initialization
  */
@@ -200,7 +202,7 @@ ErrorCode_t uart_init(const UartConfig_t *p_config);
 
 /**
  * @brief Send single byte via UART
- * @param byte Byte to transmit (0-255)
+ * @param[in] byte Byte to transmit (0-255)
  * @return ErrorCode_t - ERROR_SUCCESS or ERROR_BUFFER_OVERFLOW
  * @note Non-blocking; queues byte for DMA transmission
  */
@@ -562,7 +564,7 @@ ErrorCode_t process_data(uint8_t *p_data, uint16_t len)
 ```c
 /**
  * @brief 读取传感器温度
- * @param p_temp_celsius 输出：温度值指针（-40 到 +125°C）
+ * @param[out] p_temp_celsius 温度值指针（-40 到 +125°C）
  * @return ErrorCode_t - 成功返回 ERROR_SUCCESS
  * @note 阻塞最多 50ms
  * 
@@ -629,8 +631,8 @@ log_info("Temperature: %d°C", temp);
 
 /**
  * @brief 向发送缓冲写入数据
- * @param p_data 数据指针
- * @param len 数据长度（1-PACKET_MAX_LEN）
+ * @param[in] p_data 数据指针
+ * @param[in] len 数据长度（1-PACKET_MAX_LEN）
  * @return ErrorCode_t - 成功或 ERROR_BUFFER_OVERFLOW
  * 
  * @details
@@ -669,7 +671,7 @@ ErrorCode_t uart_tx_write(const uint8_t *p_data, uint16_t len)
 ```c
 /**
  * @brief 获取缓冲区指针
- * @param p_p_buffer 输出：缓冲区指针的指针
+ * @param[out] p_p_buffer 缓冲区指针的指针
  * @return ErrorCode_t - 成功返回 ERROR_SUCCESS
  * @note p_p_buffer 不能为 NULL
  * 
@@ -946,8 +948,8 @@ void handle_command(uint8_t cmd_type, uint8_t *p_cmd)
 
 /**
  * @brief 命令处理函数原型
- * @param p_cmd 命令数据指针
- * @param len 命令长度
+ * @param[in] p_cmd 命令数据指针
+ * @param[in] len 命令长度
  * @return ErrorCode_t - 处理结果
  */
 typedef ErrorCode_t (*cmd_handler_t)(const uint8_t *p_cmd, uint16_t len);
@@ -968,8 +970,8 @@ typedef struct {
 
 /**
  * @brief 处理启动命令
- * @param p_cmd 命令数据
- * @param len 数据长度
+ * @param[in] p_cmd 命令数据
+ * @param[in] len 数据长度
  * @return ErrorCode_t - 成功返回 ERROR_SUCCESS
  */
 static ErrorCode_t cmd_handler_start(const uint8_t *p_cmd, uint16_t len)
@@ -1036,9 +1038,9 @@ static const CmdHandlerEntry_t s_cmd_handler_table[] =
 
 /**
  * @brief 根据命令类型分发到对应的处理函数
- * @param cmd_type 命令类型
- * @param p_cmd 命令数据
- * @param len 命令长度
+ * @param[in] cmd_type 命令类型
+ * @param[in] p_cmd 命令数据
+ * @param[in] len 命令长度
  * @return ErrorCode_t - 处理结果
  * 
  * @details
@@ -1200,8 +1202,8 @@ typedef struct {
 
 /**
  * @brief 初始化设备
- * @param p_device 设备对象
- * @param p_interface 指向设备接口（UART、SPI 等）
+ * @param[in,out] p_device 设备对象
+ * @param[in] p_interface 指向设备接口（UART、SPI 等）
  * @return ErrorCode_t
  * 
  * @details
@@ -1437,7 +1439,7 @@ static SystemState_t s_current_state = STATE_IDLE;
 
 /**
  * @brief 处理事件并转换状态
- * @param event 发生的事件
+ * @param[in] event 发生的事件
  * 
  * @details
  * 为什么这样设计：
@@ -1617,7 +1619,7 @@ When writing embedded C code for the user:
 
 1. **Name meaningful constants** with macros or enum constants; avoid mechanically replacing obvious local literals
 2. **Name all variables consistently**: Global (`g_`), static (`s_`), pointer (`p_`), functions lowercase_with_underscores
-3. **Add comprehensive comments**: File headers, function headers, and explain *why* for hardware operations
+3. **Add comprehensive comments**: File headers, function headers, and explain *why* for hardware operations; annotate `@param` with `[in]`/`[out]`/`[in,out]`
 4. **Format all braces on new lines** consistently throughout the code
 5. **Document globals/statics**: Every global/static variable needs a comment explaining why it's not local
 6. **Use consistent error handling**: Functions return ErrorCode_t, callers check return values
