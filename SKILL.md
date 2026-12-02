@@ -291,6 +291,23 @@ uint8_t data = UART->DR;
 ✅ 当变量名清晰时，明显的代码不需要注释
 ```
 
+#### 4.4 Comment Tags and ASCII Symbols
+
+**Rules**:
+- Use `TODO` for planned follow-up work: `// TODO: ...`. A TODO must not hide an error that must be handled in the current change.
+- Use `FIXME` for a known defect that must be fixed; describe the defect and its impact, not just "fix this".
+- Use `WARNING` for risks and constraints (hardware timing, concurrency, object lifetime, performance traps); state the risk and how to avoid it.
+- Use `NOTE` for supplementary explanations that do not fit the categories above.
+- Write comment symbols with keyboard-friendly ASCII characters: use `->` instead of `→` for transitions or mappings, and avoid other special Unicode symbols in code comments. This keeps comments easy to type, search, and portable across editors and toolchains.
+
+**Examples (中文注释)**:
+```c
+// TODO: 支持 9 位数据位，待协议 v2 评审后实现
+// FIXME: 超时路径未清零重试计数，修复前禁止重入本模块
+// WARNING: 写寄存器后必须等待 2 个时钟周期再读，否则读到旧值
+// NOTE: 状态转换为 IDLE -> RUNNING -> ERROR，箭头统一使用 ASCII
+```
+
 ---
 
 ### 5. Global Variable and Static Variable Management
@@ -1619,7 +1636,7 @@ When writing embedded C code for the user:
 
 1. **Name meaningful constants** with macros or enum constants; avoid mechanically replacing obvious local literals
 2. **Name all variables consistently**: Global (`g_`), static (`s_`), pointer (`p_`), functions lowercase_with_underscores
-3. **Add comprehensive comments**: File headers, function headers, and explain *why* for hardware operations; annotate `@param` with `[in]`/`[out]`/`[in,out]`
+3. **Add comprehensive comments**: File headers, function headers, and explain *why* for hardware operations; annotate `@param` with `[in]`/`[out]`/`[in,out]`; use `TODO`/`FIXME`/`WARNING` tags for follow-ups and risks, and ASCII arrows (`->`) in comment text
 4. **Format all braces on new lines** consistently throughout the code
 5. **Document globals/statics**: Every global/static variable needs a comment explaining why it's not local
 6. **Use consistent error handling**: Functions return ErrorCode_t, callers check return values
