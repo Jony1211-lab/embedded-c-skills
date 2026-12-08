@@ -478,6 +478,27 @@ Generate .md files **ONLY** if:
 
 Otherwise: **Keep all info in code comments and chat summaries**
 
+#### 8.4 Execution Scope and Speculative Defensive Coding Limits
+
+These rules limit common AI failure modes: speculative defensive coding, premature abstraction, and scope creep. They reduce unnecessary code; they do NOT weaken the validation and error-handling requirements in sections 6, 9, 11, and 15 for untrusted input, protocols, hardware, and concurrency boundaries.
+
+**Execution (行为)**:
+- Execute reversible, read-only, or already-authorized steps directly. When uncertain, state the assumption and proceed; ask only before destructive operations or when critical information is genuinely missing.
+- Apply small changes directly. For larger changes, output a short plan first (files affected, approximate size) and confirm before editing.
+- Stop when the current task is complete. Do not expand scope, reformat, or refactor unrelated code.
+
+**Implementation (代码)**:
+- Validate once at the module boundary (public API entry points and untrusted input), then rely on the documented contract inside; do not re-check values already guaranteed by the contract, an initialization function, or an earlier validation in the same call chain.
+- Handle errors only where failure is real and must be handled. No speculative fallbacks, retries, null guards, or "just in case" branches for hypothetical failures.
+- Keep the main path (Happy Path) readable: prefer early returns over deep nesting and unnecessary `else`; inline values used only once instead of adding noise variables; prefer `const` for immutable objects.
+- No premature abstraction: do not extract single-use helpers unless they clearly improve main-flow readability; do not add extension points, configuration options, or compatibility shims for hypothetical future needs. Implement the simplest solution for the current requirement.
+- Write tests against the real implementation and avoid mocks where practical; isolate hardware or OS boundaries using the platform verification strategy instead of mocking everything.
+
+**Hard constraints (硬约束)**:
+- No repeated defensive re-validation, redundant null checks, or preemptive error wrappers inside trusted internal call chains.
+- No new helpers, abstraction layers, or compatibility code "just in case".
+- No out-of-scope tests or files, and no obvious comments (see 8.1).
+
 ### 9. Function Design Guidelines
 
 **Rationale**: Embedded systems have strict resource constraints. Functions must be designed for efficiency, safety, and predictability.
